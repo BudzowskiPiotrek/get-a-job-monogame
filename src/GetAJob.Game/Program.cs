@@ -1,1 +1,4 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using GetAJob.Game;
+
+using var game = new GameHost();
+game.Run();
