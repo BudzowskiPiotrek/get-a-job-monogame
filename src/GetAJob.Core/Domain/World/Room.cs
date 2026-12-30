@@ -1,4 +1,4 @@
-namespace GetAJob.Core.Domain;
+namespace GetAJob.Core.Domain.World;
 
 public sealed class Room
 {

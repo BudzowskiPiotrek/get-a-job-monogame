@@ -1,5 +1,5 @@
 using GetAJob.Core.Abstractions;
-using GetAJob.Core.Domain;
+using GetAJob.Core.Domain.Common;
 
 namespace GetAJob.Core.Systems;
 

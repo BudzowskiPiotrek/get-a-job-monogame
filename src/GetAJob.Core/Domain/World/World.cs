@@ -1,7 +1,9 @@
 using GetAJob.Core.Abstractions;
+using GetAJob.Core.Domain.Common;
+using GetAJob.Core.Domain.Objects;
 using GetAJob.Core.Systems;
 
-namespace GetAJob.Core.Domain;
+namespace GetAJob.Core.Domain.World;
 
 public sealed class World
 {
@@ -17,21 +19,8 @@ public sealed class World
             (room.Width - GameSettings.PlayerSize) / 2f,
             (room.Height - GameSettings.PlayerSize) / 2f);
         Player = new Player(startPosition, GameSettings.PlayerSize);
-        Bookshelves =
-        [
-            new Bookshelf(
-                new Vec2(150f, 5f),
-                GameSettings.BookshelfWidth,
-                GameSettings.BookshelfHeight),
-            new Bookshelf(
-                new Vec2(4f, 5f),
-                GameSettings.BookshelfWidth,
-                GameSettings.BookshelfHeight),
-        ];
-        Counter = new Counter(
-            new Vec2(75f, 45f),
-            GameSettings.CounterWidth,
-            GameSettings.CounterHeight);
+        Bookshelves = DefaultWorldLayout.CreateBookshelves();
+        Counter = DefaultWorldLayout.CreateCounter();
         Containers = [.. Bookshelves, Counter];
     }
 
@@ -61,7 +50,10 @@ public sealed class World
             else
             {
                 IsInventoryOpen = true;
-                OpenContainer = FindNearbyContainer();
+                OpenContainer = InteractionSystem.FindNearbyContainer(
+                    Containers,
+                    Player.Bounds,
+                    GameSettings.InteractionRange);
             }
         }
 
@@ -97,41 +89,10 @@ public sealed class World
             Player.Size,
             Counter.Bounds);
 
-        if (OpenContainer is not null && !IsPlayerNear(OpenContainer))
+        if (OpenContainer is not null
+            && !InteractionSystem.IsNear(Player.Bounds, OpenContainer.Bounds, GameSettings.InteractionRange))
         {
             OpenContainer = null;
         }
-    }
-
-    private IContainer? FindNearbyContainer()
-    {
-        IContainer? nearest = null;
-        var nearestDistance = float.MaxValue;
-        var playerBounds = Player.Bounds;
-
-        foreach (var container in Containers)
-        {
-            var distance = GetDistance(playerBounds, container.Bounds);
-
-            if (distance <= GameSettings.InteractionRange && distance < nearestDistance)
-            {
-                nearest = container;
-                nearestDistance = distance;
-            }
-        }
-
-        return nearest;
-    }
-
-    private bool IsPlayerNear(IContainer container)
-    {
-        return GetDistance(Player.Bounds, container.Bounds) <= GameSettings.InteractionRange;
-    }
-
-    private static float GetDistance(Rect first, Rect second)
-    {
-        var gapX = MathF.Max(0f, MathF.Max(first.Left - second.Right, second.Left - first.Right));
-        var gapY = MathF.Max(0f, MathF.Max(first.Top - second.Bottom, second.Top - first.Bottom));
-        return MathF.Sqrt((gapX * gapX) + (gapY * gapY));
     }
 }

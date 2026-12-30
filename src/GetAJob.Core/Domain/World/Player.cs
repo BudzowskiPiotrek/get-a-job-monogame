@@ -1,4 +1,7 @@
-namespace GetAJob.Core.Domain;
+using GetAJob.Core.Domain.Common;
+using GetAJob.Core.Domain.Items;
+
+namespace GetAJob.Core.Domain.World;
 
 public sealed class Player
 {

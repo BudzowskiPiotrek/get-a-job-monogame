@@ -1,4 +1,7 @@
-using GetAJob.Core.Domain;
+using GetAJob.Core.Domain.Common;
+using GetAJob.Core.Domain.Items;
+using GetAJob.Core.Domain.Objects;
+using GetAJob.Core.Domain.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 

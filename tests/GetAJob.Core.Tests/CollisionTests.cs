@@ -1,4 +1,4 @@
-using GetAJob.Core.Domain;
+using GetAJob.Core.Domain.Common;
 using GetAJob.Core.Systems;
 
 namespace GetAJob.Core.Tests;

@@ -1,4 +1,4 @@
-namespace GetAJob.Core.Domain;
+namespace GetAJob.Core.Domain.Common;
 
 public readonly record struct Vec2(float X, float Y)
 {

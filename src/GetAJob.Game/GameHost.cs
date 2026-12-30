@@ -1,5 +1,5 @@
 using GetAJob.Core.Abstractions;
-using GetAJob.Core.Domain;
+using GetAJob.Core.Domain.World;
 using GetAJob.Game.Input;
 using GetAJob.Game.Rendering;
 using Microsoft.Xna.Framework;

@@ -1,5 +1,6 @@
 using GetAJob.Core.Abstractions;
-using GetAJob.Core.Domain;
+using GetAJob.Core.Domain.Common;
+using GetAJob.Core.Domain.World;
 
 namespace GetAJob.Core.Tests;
 

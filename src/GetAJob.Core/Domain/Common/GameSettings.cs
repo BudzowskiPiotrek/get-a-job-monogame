@@ -1,4 +1,4 @@
-namespace GetAJob.Core.Domain;
+namespace GetAJob.Core.Domain.Common;
 
 public static class GameSettings
 {

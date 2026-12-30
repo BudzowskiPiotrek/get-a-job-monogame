@@ -1,4 +1,4 @@
-namespace GetAJob.Core.Domain;
+namespace GetAJob.Core.Domain.Items;
 
 public sealed record Item
 {
