@@ -17,11 +17,17 @@ public sealed class World
             (room.Width - GameSettings.PlayerSize) / 2f,
             (room.Height - GameSettings.PlayerSize) / 2f);
         Player = new Player(startPosition, GameSettings.PlayerSize);
+        Bookshelf = new Bookshelf(
+            new Vec2(144f, 16f),
+            GameSettings.BookshelfWidth,
+            GameSettings.BookshelfHeight);
     }
 
     public Room Room { get; }
 
     public Player Player { get; }
+
+    public Bookshelf Bookshelf { get; }
 
     public void Update(InputSnapshot input, float deltaTime)
     {
@@ -32,11 +38,17 @@ public sealed class World
 
         var displacement = MovementSystem.GetDisplacement(input, deltaTime);
         var desiredPosition = Player.Position + displacement;
-        Player.Position = CollisionSystem.ClampPosition(
+        var clampedPosition = CollisionSystem.ClampPosition(
             desiredPosition,
             Player.Size,
             Player.Size,
             Room.Width,
             Room.Height);
+        Player.Position = CollisionSystem.ResolveObstacle(
+            Player.Position,
+            clampedPosition,
+            Player.Size,
+            Player.Size,
+            Bookshelf.Bounds);
     }
 }
