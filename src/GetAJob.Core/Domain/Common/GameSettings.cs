@@ -2,8 +2,8 @@ namespace GetAJob.Core.Domain.Common;
 
 public static class GameSettings
 {
-    public const int RoomTilesX = 3;
-    public const int RoomTilesY = 3;
+    public const int RoomTilesX = 5;
+    public const int RoomTilesY = 5;
     public const float TileSize = 64f;
     public const float PlayerSize = 32f;
     public const float BookshelfWidth = 38f;

@@ -3,57 +3,65 @@ using GetAJob.Core.Domain.Common;
 using GetAJob.Core.Domain.Items;
 using GetAJob.Core.Domain.Objects;
 using GetAJob.Core.Domain.World;
+using GetAJob.Core.Systems;
 
 namespace GetAJob.Core.Tests;
 
 public class InventoryTests
 {
     [Fact]
-    public void PlayerInventory_IsThreeByThreeWithNineEmptySlots()
+    public void PlayerInventory_MatchesConfiguredSizeWithEmptySlots()
     {
         var player = new Player(Vec2.Zero, GameSettings.PlayerSize);
+        var expectedSlots = GameSettings.InventoryColumns * GameSettings.InventoryRows;
 
-        Assert.Equal(3, player.Inventory.Columns);
-        Assert.Equal(3, player.Inventory.Rows);
-        Assert.Equal(9, player.Inventory.SlotCount);
+        Assert.Equal(GameSettings.InventoryColumns, player.Inventory.Columns);
+        Assert.Equal(GameSettings.InventoryRows, player.Inventory.Rows);
+        Assert.Equal(expectedSlots, player.Inventory.SlotCount);
         Assert.All(player.Inventory.Slots, slot => Assert.Null(slot));
     }
 
     [Fact]
     public void TryAdd_FillsSlotsAndFailsWhenFull()
     {
-        var inventory = new Inventory(3, 3);
+        var inventory = new Inventory(
+            GameSettings.InventoryColumns,
+            GameSettings.InventoryRows);
 
-        for (var i = 0; i < 9; i++)
+        for (var i = 0; i < inventory.SlotCount; i++)
         {
             Assert.True(inventory.TryAdd(new Item($"item-{i}", $"Item {i}")));
         }
 
         Assert.False(inventory.TryAdd(new Item("extra", "Extra")));
-        Assert.Equal(9, inventory.SlotCount);
     }
 
     [Fact]
     public void RemoveAt_EmptiesSlotAndAllowsAddingAgain()
     {
-        var inventory = new Inventory(3, 3);
-        for (var i = 0; i < 9; i++)
+        var inventory = new Inventory(
+            GameSettings.InventoryColumns,
+            GameSettings.InventoryRows);
+        var slotIndex = inventory.SlotCount / 2;
+
+        for (var i = 0; i < inventory.SlotCount; i++)
         {
             inventory.TryAdd(new Item($"item-{i}", $"Item {i}"));
         }
 
-        var removed = inventory.RemoveAt(4);
+        var removed = inventory.RemoveAt(slotIndex);
 
         Assert.NotNull(removed);
-        Assert.Null(inventory.GetSlot(4));
+        Assert.Null(inventory.GetSlot(slotIndex));
         Assert.True(inventory.TryAdd(new Item("replacement", "Replacement")));
-        Assert.NotNull(inventory.GetSlot(4));
+        Assert.NotNull(inventory.GetSlot(slotIndex));
     }
 
     [Fact]
     public void Update_TogglesInventoryOpenState()
     {
         var world = new World();
+        PlacePlayerFarFromContainers(world);
 
         Assert.False(world.IsInventoryOpen);
 
@@ -68,29 +76,21 @@ public class InventoryTests
     }
 
     [Fact]
-    public void BookshelfInventory_IsThreeByThreeWithNineEmptySlots()
+    public void BookshelfInventory_MatchesConfiguredSizeWithEmptySlots()
     {
         var bookshelf = new Bookshelf(Vec2.Zero, GameSettings.BookshelfWidth, GameSettings.BookshelfHeight);
-
-        Assert.Equal(3, bookshelf.Inventory.Columns);
-        Assert.Equal(3, bookshelf.Inventory.Rows);
-        Assert.Equal(9, bookshelf.Inventory.SlotCount);
-        Assert.All(bookshelf.Inventory.Slots, slot => Assert.Null(slot));
+        AssertInventoryMatchesContainerSettings(bookshelf.Inventory);
     }
 
     [Fact]
-    public void CounterInventory_IsThreeByThreeWithNineEmptySlots()
+    public void CounterInventory_MatchesConfiguredSizeWithEmptySlots()
     {
         var counter = new Counter(Vec2.Zero, GameSettings.CounterWidth, GameSettings.CounterHeight);
-
-        Assert.Equal(3, counter.Inventory.Columns);
-        Assert.Equal(3, counter.Inventory.Rows);
-        Assert.Equal(9, counter.Inventory.SlotCount);
-        Assert.All(counter.Inventory.Slots, slot => Assert.Null(slot));
+        AssertInventoryMatchesContainerSettings(counter.Inventory);
     }
 
     [Fact]
-    public void Update_WithContainerKeyNearBookshelf_OpensAndClosesIt()
+    public void Update_WithInventoryKeyNearBookshelf_OpensAndClosesIt()
     {
         var world = new World();
         var bookshelf = world.Bookshelves[0];
@@ -108,7 +108,7 @@ public class InventoryTests
     }
 
     [Fact]
-    public void Update_WithContainerKeyNearCounter_OpensCounterInventory()
+    public void Update_WithInventoryKeyNearCounter_OpensCounterInventory()
     {
         var world = new World();
         PlacePlayerNear(world, world.Counter);
@@ -120,9 +120,10 @@ public class InventoryTests
     }
 
     [Fact]
-    public void Update_WithContainerKeyFarFromContainers_OpensOnlyPlayerInventory()
+    public void Update_WithInventoryKeyFarFromContainers_OpensOnlyPlayerInventory()
     {
         var world = new World();
+        PlacePlayerFarFromContainers(world);
 
         world.Update(new InputSnapshot(false, false, false, false, ToggleInventory: true), 0f);
 
@@ -139,11 +140,21 @@ public class InventoryTests
         world.Update(new InputSnapshot(false, false, false, false, ToggleInventory: true), 0f);
         Assert.NotNull(world.OpenContainer);
 
-        world.Player.Position = new Vec2(80f, 80f);
+        PlacePlayerFarFromContainers(world);
         world.Update(InputSnapshot.None, 1f / 60f);
 
         Assert.Null(world.OpenContainer);
         Assert.True(world.IsInventoryOpen);
+    }
+
+    private static void AssertInventoryMatchesContainerSettings(Inventory inventory)
+    {
+        var expectedSlots = GameSettings.ContainerInventoryColumns * GameSettings.ContainerInventoryRows;
+
+        Assert.Equal(GameSettings.ContainerInventoryColumns, inventory.Columns);
+        Assert.Equal(GameSettings.ContainerInventoryRows, inventory.Rows);
+        Assert.Equal(expectedSlots, inventory.SlotCount);
+        Assert.All(inventory.Slots, slot => Assert.Null(slot));
     }
 
     private static void PlacePlayerNear(World world, IContainer container)
@@ -157,5 +168,41 @@ public class InventoryTests
         world.Player.Position = new Vec2(
             Math.Clamp(x, 0f, maxX),
             Math.Clamp(y, 0f, maxY));
+    }
+
+    private static void PlacePlayerFarFromContainers(World world)
+    {
+        var size = world.Player.Size;
+        var maxX = world.Room.Width - size;
+        var maxY = world.Room.Height - size;
+
+        for (var yIndex = 0; yIndex <= 32; yIndex++)
+        {
+            for (var xIndex = 0; xIndex <= 32; xIndex++)
+            {
+                var position = new Vec2(
+                    maxX * xIndex / 32f,
+                    maxY * yIndex / 32f);
+                var bounds = new Rect(position.X, position.Y, size, size);
+                var isFar = true;
+
+                foreach (var container in world.Containers)
+                {
+                    if (InteractionSystem.IsNear(bounds, container.Bounds, GameSettings.InteractionRange))
+                    {
+                        isFar = false;
+                        break;
+                    }
+                }
+
+                if (isFar)
+                {
+                    world.Player.Position = position;
+                    return;
+                }
+            }
+        }
+
+        throw new InvalidOperationException("No position far from containers found.");
     }
 }
