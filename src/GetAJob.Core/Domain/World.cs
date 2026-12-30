@@ -17,17 +17,30 @@ public sealed class World
             (room.Width - GameSettings.PlayerSize) / 2f,
             (room.Height - GameSettings.PlayerSize) / 2f);
         Player = new Player(startPosition, GameSettings.PlayerSize);
-        Bookshelf = new Bookshelf(
-            new Vec2(144f, 16f),
-            GameSettings.BookshelfWidth,
-            GameSettings.BookshelfHeight);
+        Bookshelves =
+        [
+            new Bookshelf(
+                new Vec2(150f, 5f),
+                GameSettings.BookshelfWidth,
+                GameSettings.BookshelfHeight),
+            new Bookshelf(
+                new Vec2(4f, 5f),
+                GameSettings.BookshelfWidth,
+                GameSettings.BookshelfHeight),
+        ];
+        Counter = new Counter(
+            new Vec2(75f, 45f),
+            GameSettings.CounterWidth,
+            GameSettings.CounterHeight);
     }
 
     public Room Room { get; }
 
     public Player Player { get; }
 
-    public Bookshelf Bookshelf { get; }
+    public IReadOnlyList<Bookshelf> Bookshelves { get; }
+
+    public Counter Counter { get; }
 
     public void Update(InputSnapshot input, float deltaTime)
     {
@@ -44,11 +57,23 @@ public sealed class World
             Player.Size,
             Room.Width,
             Room.Height);
+        var resolvedPosition = clampedPosition;
+
+        foreach (var bookshelf in Bookshelves)
+        {
+            resolvedPosition = CollisionSystem.ResolveObstacle(
+                Player.Position,
+                resolvedPosition,
+                Player.Size,
+                Player.Size,
+                bookshelf.Bounds);
+        }
+
         Player.Position = CollisionSystem.ResolveObstacle(
             Player.Position,
-            clampedPosition,
+            resolvedPosition,
             Player.Size,
             Player.Size,
-            Bookshelf.Bounds);
+            Counter.Bounds);
     }
 }

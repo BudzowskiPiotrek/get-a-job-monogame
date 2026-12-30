@@ -8,5 +8,7 @@ public static class GameSettings
     public const float PlayerSize = 32f;
     public const float BookshelfWidth = 38f;
     public const float BookshelfHeight = 8f;
+    public const float CounterWidth = 42f;
+    public const float CounterHeight = 14f;
     public const float MoveSpeed = 96f;
 }

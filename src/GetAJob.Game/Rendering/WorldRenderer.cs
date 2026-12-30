@@ -14,6 +14,7 @@ public sealed class WorldRenderer : IDisposable
     private const float SouthWallHeight = 5f;
     private const float PlayerHeight = 18f;
     private const float BookshelfHeight = 30f;
+    private const float CounterHeight = 20f;
 
     private static readonly Color LightTile = new(64, 82, 100);
     private static readonly Color DarkTile = new(54, 70, 86);
@@ -27,6 +28,9 @@ public sealed class WorldRenderer : IDisposable
     private static readonly Color BookshelfTopColor = new(132, 88, 54);
     private static readonly Color BookshelfFrontColor = new(100, 64, 40);
     private static readonly Color ShelfColor = new(62, 38, 24);
+    private static readonly Color CounterTopColor = new(176, 138, 92);
+    private static readonly Color CounterFrontColor = new(124, 88, 58);
+    private static readonly Color CounterTrimColor = new(86, 58, 38);
     private static readonly Color[] BookColors =
     [
         new(196, 64, 64),
@@ -39,6 +43,7 @@ public sealed class WorldRenderer : IDisposable
 
     private readonly SpriteBatch _spriteBatch;
     private readonly Texture2D _pixelTexture;
+    private readonly List<RenderItem> _renderItems = [];
 
     public WorldRenderer(GraphicsDevice graphicsDevice, SpriteBatch spriteBatch)
     {
@@ -59,15 +64,34 @@ public sealed class WorldRenderer : IDisposable
         DrawWallsBehindRoom(room);
         DrawFloor(room);
 
-        if (world.Player.Bounds.Bottom < world.Bookshelf.Bounds.Bottom)
+        _renderItems.Clear();
+        _renderItems.Add(new RenderItem(world.Player.Bounds.Bottom, RenderKind.Player, 0));
+        _renderItems.Add(new RenderItem(world.Counter.Bounds.Bottom, RenderKind.Counter, 0));
+
+        for (var i = 0; i < world.Bookshelves.Count; i++)
         {
-            DrawPlayer(world.Player);
-            DrawBookshelf(world.Bookshelf);
+            _renderItems.Add(new RenderItem(
+                world.Bookshelves[i].Bounds.Bottom,
+                RenderKind.Bookshelf,
+                i));
         }
-        else
+
+        _renderItems.Sort(static (left, right) => left.Bottom.CompareTo(right.Bottom));
+
+        foreach (var item in _renderItems)
         {
-            DrawBookshelf(world.Bookshelf);
-            DrawPlayer(world.Player);
+            switch (item.Kind)
+            {
+                case RenderKind.Player:
+                    DrawPlayer(world.Player);
+                    break;
+                case RenderKind.Counter:
+                    DrawCounter(world.Counter);
+                    break;
+                case RenderKind.Bookshelf:
+                    DrawBookshelf(world.Bookshelves[item.Index]);
+                    break;
+            }
         }
 
         DrawSouthWall(room);
@@ -195,6 +219,55 @@ public sealed class WorldRenderer : IDisposable
         }
     }
 
+    private void DrawCounter(Counter counter)
+    {
+        var bounds = counter.Bounds;
+        DrawObliqueBox(bounds, CounterHeight, CounterTopColor, CounterFrontColor);
+
+        var top = Project(bounds.X, bounds.Y, CounterHeight);
+        var x = (int)MathF.Round(top.X);
+        var width = (int)MathF.Round(bounds.Width * Scale);
+        var frontTop = (int)MathF.Round(top.Y + (bounds.Height * Scale));
+        var frontHeight = (int)MathF.Round(CounterHeight * Scale);
+        var trim = Math.Max(2, width / 24);
+        var kickboardHeight = Math.Max(2, (int)MathF.Round(frontHeight * 0.18f));
+        var drawerCount = 2;
+        var innerX = x + trim;
+        var innerWidth = width - (trim * 2);
+        var drawerWidth = innerWidth / drawerCount;
+        var handleWidth = Math.Max(4, drawerWidth / 5);
+        var handleHeight = Math.Max(2, trim / 2);
+        var handleY = frontTop + ((frontHeight - kickboardHeight) / 2);
+
+        _spriteBatch.Draw(
+            _pixelTexture,
+            new Rectangle(x, frontTop, width, trim),
+            CounterTrimColor);
+        _spriteBatch.Draw(
+            _pixelTexture,
+            new Rectangle(x, frontTop + frontHeight - kickboardHeight, width, kickboardHeight),
+            CounterTrimColor);
+
+        for (var i = 0; i < drawerCount; i++)
+        {
+            var drawerX = innerX + (i * drawerWidth);
+            var handleX = drawerX + ((drawerWidth - handleWidth) / 2);
+
+            _spriteBatch.Draw(
+                _pixelTexture,
+                new Rectangle(handleX, handleY, handleWidth, handleHeight),
+                CounterTrimColor);
+
+            if (i > 0)
+            {
+                _spriteBatch.Draw(
+                    _pixelTexture,
+                    new Rectangle(drawerX, frontTop + trim, Math.Max(1, trim / 2), frontHeight - trim - kickboardHeight),
+                    CounterTrimColor);
+            }
+        }
+    }
+
     private void DrawObliqueBox(Rect footprint, float height, Color topColor, Color frontColor)
     {
         var top = Project(footprint.X, footprint.Y, height);
@@ -239,4 +312,13 @@ public sealed class WorldRenderer : IDisposable
     {
         _pixelTexture.Dispose();
     }
+
+    private enum RenderKind
+    {
+        Player,
+        Counter,
+        Bookshelf,
+    }
+
+    private readonly record struct RenderItem(float Bottom, RenderKind Kind, int Index);
 }
