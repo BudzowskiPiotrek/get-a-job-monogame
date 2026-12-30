@@ -53,24 +53,15 @@ public sealed class World
     {
         if (input.ToggleInventory)
         {
-            IsInventoryOpen = !IsInventoryOpen;
-        }
-
-        if (input.ToggleContainer)
-        {
-            if (OpenContainer is not null)
+            if (IsInventoryOpen || OpenContainer is not null)
             {
+                IsInventoryOpen = false;
                 OpenContainer = null;
             }
             else
             {
-                var nearbyContainer = FindNearbyContainer();
-
-                if (nearbyContainer is not null)
-                {
-                    OpenContainer = nearbyContainer;
-                    IsInventoryOpen = true;
-                }
+                IsInventoryOpen = true;
+                OpenContainer = FindNearbyContainer();
             }
         }
 

@@ -5,8 +5,7 @@ public readonly record struct InputSnapshot(
     bool Right,
     bool Up,
     bool Down,
-    bool ToggleInventory = false,
-    bool ToggleContainer = false)
+    bool ToggleInventory = false)
 {
     public static InputSnapshot None => default;
 }

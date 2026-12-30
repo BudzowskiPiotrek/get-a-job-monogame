@@ -93,14 +93,15 @@ public class InventoryTests
         var bookshelf = world.Bookshelves[0];
         PlacePlayerNear(world, bookshelf);
 
-        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+        world.Update(new InputSnapshot(false, false, false, false, ToggleInventory: true), 0f);
 
         Assert.Same(bookshelf, world.OpenContainer);
         Assert.True(world.IsInventoryOpen);
 
-        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+        world.Update(new InputSnapshot(false, false, false, false, ToggleInventory: true), 0f);
 
         Assert.Null(world.OpenContainer);
+        Assert.False(world.IsInventoryOpen);
     }
 
     [Fact]
@@ -109,20 +110,21 @@ public class InventoryTests
         var world = new World();
         PlacePlayerNear(world, world.Counter);
 
-        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+        world.Update(new InputSnapshot(false, false, false, false, ToggleInventory: true), 0f);
 
         Assert.Same(world.Counter, world.OpenContainer);
         Assert.True(world.IsInventoryOpen);
     }
 
     [Fact]
-    public void Update_WithContainerKeyFarFromContainers_DoesNotOpenOne()
+    public void Update_WithContainerKeyFarFromContainers_OpensOnlyPlayerInventory()
     {
         var world = new World();
 
-        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+        world.Update(new InputSnapshot(false, false, false, false, ToggleInventory: true), 0f);
 
         Assert.Null(world.OpenContainer);
+        Assert.True(world.IsInventoryOpen);
     }
 
     [Fact]
@@ -131,13 +133,14 @@ public class InventoryTests
         var world = new World();
         var bookshelf = world.Bookshelves[0];
         PlacePlayerNear(world, bookshelf);
-        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+        world.Update(new InputSnapshot(false, false, false, false, ToggleInventory: true), 0f);
         Assert.NotNull(world.OpenContainer);
 
         world.Player.Position = new Vec2(80f, 80f);
         world.Update(InputSnapshot.None, 1f / 60f);
 
         Assert.Null(world.OpenContainer);
+        Assert.True(world.IsInventoryOpen);
     }
 
     private static void PlacePlayerNear(World world, IContainer container)
