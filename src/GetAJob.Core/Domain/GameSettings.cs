@@ -12,5 +12,8 @@ public static class GameSettings
     public const float CounterHeight = 14f;
     public const int InventoryColumns = 3;
     public const int InventoryRows = 3;
+    public const int ContainerInventoryColumns = 3;
+    public const int ContainerInventoryRows = 3;
+    public const float InteractionRange = 16f;
     public const float MoveSpeed = 96f;
 }

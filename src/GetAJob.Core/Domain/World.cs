@@ -32,6 +32,7 @@ public sealed class World
             new Vec2(120f, 45f),
             GameSettings.CounterWidth,
             GameSettings.CounterHeight);
+        Containers = [.. Bookshelves, Counter];
     }
 
     public Room Room { get; }
@@ -42,13 +43,35 @@ public sealed class World
 
     public Counter Counter { get; }
 
+    public IReadOnlyList<IContainer> Containers { get; }
+
     public bool IsInventoryOpen { get; private set; }
+
+    public IContainer? OpenContainer { get; private set; }
 
     public void Update(InputSnapshot input, float deltaTime)
     {
         if (input.ToggleInventory)
         {
             IsInventoryOpen = !IsInventoryOpen;
+        }
+
+        if (input.ToggleContainer)
+        {
+            if (OpenContainer is not null)
+            {
+                OpenContainer = null;
+            }
+            else
+            {
+                var nearbyContainer = FindNearbyContainer();
+
+                if (nearbyContainer is not null)
+                {
+                    OpenContainer = nearbyContainer;
+                    IsInventoryOpen = true;
+                }
+            }
         }
 
         if (deltaTime <= 0f)
@@ -82,5 +105,42 @@ public sealed class World
             Player.Size,
             Player.Size,
             Counter.Bounds);
+
+        if (OpenContainer is not null && !IsPlayerNear(OpenContainer))
+        {
+            OpenContainer = null;
+        }
+    }
+
+    private IContainer? FindNearbyContainer()
+    {
+        IContainer? nearest = null;
+        var nearestDistance = float.MaxValue;
+        var playerBounds = Player.Bounds;
+
+        foreach (var container in Containers)
+        {
+            var distance = GetDistance(playerBounds, container.Bounds);
+
+            if (distance <= GameSettings.InteractionRange && distance < nearestDistance)
+            {
+                nearest = container;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    private bool IsPlayerNear(IContainer container)
+    {
+        return GetDistance(Player.Bounds, container.Bounds) <= GameSettings.InteractionRange;
+    }
+
+    private static float GetDistance(Rect first, Rect second)
+    {
+        var gapX = MathF.Max(0f, MathF.Max(first.Left - second.Right, second.Left - first.Right));
+        var gapY = MathF.Max(0f, MathF.Max(first.Top - second.Bottom, second.Top - first.Bottom));
+        return MathF.Sqrt((gapX * gapX) + (gapY * gapY));
     }
 }

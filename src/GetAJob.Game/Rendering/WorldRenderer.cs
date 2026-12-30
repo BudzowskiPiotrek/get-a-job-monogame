@@ -36,6 +36,7 @@ public sealed class WorldRenderer : IDisposable
     private static readonly Color CounterTrimColor = new(86, 58, 38);
     private static readonly Color InventoryPanelColor = new(18, 24, 32, 235);
     private static readonly Color InventoryBorderColor = new(180, 140, 80);
+    private static readonly Color ContainerInventoryBorderColor = new(96, 156, 204);
     private static readonly Color InventorySlotBorderColor = new(86, 98, 114);
     private static readonly Color InventorySlotColor = new(42, 52, 66);
     private static readonly Color ItemIconColor = new(228, 170, 72);
@@ -111,13 +112,18 @@ public sealed class WorldRenderer : IDisposable
 
         if (world.IsInventoryOpen)
         {
-            DrawInventoryOverlay(world.Player.Inventory);
+            DrawInventoryOverlay(world.Player.Inventory, InventoryBorderColor, InventorySide.Left);
+        }
+
+        if (world.OpenContainer is not null)
+        {
+            DrawInventoryOverlay(world.OpenContainer.Inventory, ContainerInventoryBorderColor, InventorySide.Right);
         }
 
         _spriteBatch.End();
     }
 
-    private void DrawInventoryOverlay(Inventory inventory)
+    private void DrawInventoryOverlay(Inventory inventory, Color borderColor, InventorySide side)
     {
         var gridWidth = (inventory.Columns * InventorySlotSize)
             + ((inventory.Columns - 1) * InventorySlotGap);
@@ -125,14 +131,17 @@ public sealed class WorldRenderer : IDisposable
             + ((inventory.Rows - 1) * InventorySlotGap);
         var panelWidth = gridWidth + (InventoryPadding * 2);
         var panelHeight = gridHeight + (InventoryPadding * 2);
-        var panelX = (_viewportWidth - panelWidth) / 2;
+        var centerX = side == InventorySide.Left
+            ? _viewportWidth / 3
+            : (_viewportWidth * 2) / 3;
+        var panelX = centerX - (panelWidth / 2);
         var panelY = (_viewportHeight - panelHeight) / 2;
         var border = 4;
 
         _spriteBatch.Draw(
             _pixelTexture,
             new Rectangle(panelX - border, panelY - border, panelWidth + (border * 2), panelHeight + (border * 2)),
-            InventoryBorderColor);
+            borderColor);
         _spriteBatch.Draw(
             _pixelTexture,
             new Rectangle(panelX, panelY, panelWidth, panelHeight),
@@ -393,6 +402,12 @@ public sealed class WorldRenderer : IDisposable
         Player,
         Counter,
         Bookshelf,
+    }
+
+    private enum InventorySide
+    {
+        Left,
+        Right,
     }
 
     private readonly record struct RenderItem(float Bottom, RenderKind Kind, int Index);

@@ -63,4 +63,93 @@ public class InventoryTests
         world.Update(new InputSnapshot(false, false, false, false, ToggleInventory: true), 0f);
         Assert.False(world.IsInventoryOpen);
     }
+
+    [Fact]
+    public void BookshelfInventory_IsThreeByThreeWithNineEmptySlots()
+    {
+        var bookshelf = new Bookshelf(Vec2.Zero, GameSettings.BookshelfWidth, GameSettings.BookshelfHeight);
+
+        Assert.Equal(3, bookshelf.Inventory.Columns);
+        Assert.Equal(3, bookshelf.Inventory.Rows);
+        Assert.Equal(9, bookshelf.Inventory.SlotCount);
+        Assert.All(bookshelf.Inventory.Slots, slot => Assert.Null(slot));
+    }
+
+    [Fact]
+    public void CounterInventory_IsThreeByThreeWithNineEmptySlots()
+    {
+        var counter = new Counter(Vec2.Zero, GameSettings.CounterWidth, GameSettings.CounterHeight);
+
+        Assert.Equal(3, counter.Inventory.Columns);
+        Assert.Equal(3, counter.Inventory.Rows);
+        Assert.Equal(9, counter.Inventory.SlotCount);
+        Assert.All(counter.Inventory.Slots, slot => Assert.Null(slot));
+    }
+
+    [Fact]
+    public void Update_WithContainerKeyNearBookshelf_OpensAndClosesIt()
+    {
+        var world = new World();
+        var bookshelf = world.Bookshelves[0];
+        PlacePlayerNear(world, bookshelf);
+
+        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+
+        Assert.Same(bookshelf, world.OpenContainer);
+        Assert.True(world.IsInventoryOpen);
+
+        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+
+        Assert.Null(world.OpenContainer);
+    }
+
+    [Fact]
+    public void Update_WithContainerKeyNearCounter_OpensCounterInventory()
+    {
+        var world = new World();
+        PlacePlayerNear(world, world.Counter);
+
+        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+
+        Assert.Same(world.Counter, world.OpenContainer);
+        Assert.True(world.IsInventoryOpen);
+    }
+
+    [Fact]
+    public void Update_WithContainerKeyFarFromContainers_DoesNotOpenOne()
+    {
+        var world = new World();
+
+        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+
+        Assert.Null(world.OpenContainer);
+    }
+
+    [Fact]
+    public void Update_WhenPlayerLeavesOpenContainer_ClosesIt()
+    {
+        var world = new World();
+        var bookshelf = world.Bookshelves[0];
+        PlacePlayerNear(world, bookshelf);
+        world.Update(new InputSnapshot(false, false, false, false, ToggleContainer: true), 0f);
+        Assert.NotNull(world.OpenContainer);
+
+        world.Player.Position = new Vec2(80f, 80f);
+        world.Update(InputSnapshot.None, 1f / 60f);
+
+        Assert.Null(world.OpenContainer);
+    }
+
+    private static void PlacePlayerNear(World world, IContainer container)
+    {
+        var bounds = container.Bounds;
+        var x = bounds.X + (bounds.Width / 2f) - (world.Player.Size / 2f);
+        var y = bounds.Y + (bounds.Height / 2f) - (world.Player.Size / 2f);
+        var maxX = world.Room.Width - world.Player.Size;
+        var maxY = world.Room.Height - world.Player.Size;
+
+        world.Player.Position = new Vec2(
+            Math.Clamp(x, 0f, maxX),
+            Math.Clamp(y, 0f, maxY));
+    }
 }

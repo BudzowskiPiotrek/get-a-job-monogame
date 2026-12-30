@@ -1,6 +1,6 @@
 namespace GetAJob.Core.Domain;
 
-public sealed class Counter
+public sealed class Counter : IContainer
 {
     public Counter(Vec2 position, float width, float height)
     {
@@ -24,6 +24,10 @@ public sealed class Counter
     public float Width { get; }
 
     public float Height { get; }
+
+    public Inventory Inventory { get; } = new(
+        GameSettings.ContainerInventoryColumns,
+        GameSettings.ContainerInventoryRows);
 
     public Rect Bounds => new(Position.X, Position.Y, Width, Height);
 }
