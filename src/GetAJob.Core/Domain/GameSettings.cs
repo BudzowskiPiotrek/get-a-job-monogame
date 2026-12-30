@@ -1,0 +1,10 @@
+namespace GetAJob.Core.Domain;
+
+public static class GameSettings
+{
+    public const int RoomTilesX = 3;
+    public const int RoomTilesY = 3;
+    public const float TileSize = 64f;
+    public const float PlayerSize = 32f;
+    public const float MoveSpeed = 96f;
+}
