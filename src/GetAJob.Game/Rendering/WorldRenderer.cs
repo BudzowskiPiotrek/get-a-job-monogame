@@ -7,8 +7,6 @@ namespace GetAJob.Game.Rendering;
 public sealed class WorldRenderer : IDisposable
 {
     private const float Scale = 3.2f;
-    private const float OriginX = 76.8f;
-    private const float OriginY = 112f;
     private const float WallThickness = 6f;
     private const float WallHeight = 26f;
     private const float SouthWallHeight = 5f;
@@ -56,6 +54,8 @@ public sealed class WorldRenderer : IDisposable
     private readonly List<RenderItem> _renderItems = [];
     private readonly int _viewportWidth;
     private readonly int _viewportHeight;
+    private float _originX;
+    private float _originY;
 
     public WorldRenderer(GraphicsDevice graphicsDevice, SpriteBatch spriteBatch)
     {
@@ -72,6 +72,7 @@ public sealed class WorldRenderer : IDisposable
     public void Draw(World world)
     {
         var room = world.Room;
+        UpdateCamera(world.Player);
 
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
@@ -181,6 +182,15 @@ public sealed class WorldRenderer : IDisposable
                     ItemIconHighlightColor);
             }
         }
+    }
+
+    private void UpdateCamera(Player player)
+    {
+        var playerCenterX = player.Position.X + (player.Size / 2f);
+        var playerVisualCenterY = player.Position.Y + ((player.Size - PlayerHeight) / 2f);
+
+        _originX = (_viewportWidth / 2f) - (playerCenterX * Scale);
+        _originY = (_viewportHeight / 2f) - (playerVisualCenterY * Scale);
     }
 
     private void DrawFloor(Room room)
@@ -374,8 +384,8 @@ public sealed class WorldRenderer : IDisposable
 
     private void DrawScreenRect(float x, float y, float width, float height, Color color)
     {
-        var screenX = (int)MathF.Round(OriginX + (x * Scale));
-        var screenY = (int)MathF.Round(OriginY + (y * Scale));
+        var screenX = (int)MathF.Round(_originX + (x * Scale));
+        var screenY = (int)MathF.Round(_originY + (y * Scale));
         var screenWidth = (int)MathF.Round(width * Scale);
         var screenHeight = (int)MathF.Round(height * Scale);
 
@@ -385,11 +395,11 @@ public sealed class WorldRenderer : IDisposable
             color);
     }
 
-    private static Vector2 Project(float x, float y, float z)
+    private Vector2 Project(float x, float y, float z)
     {
         return new Vector2(
-            OriginX + (x * Scale),
-            OriginY + (y * Scale) - (z * Scale));
+            _originX + (x * Scale),
+            _originY + (y * Scale) - (z * Scale));
     }
 
     public void Dispose()

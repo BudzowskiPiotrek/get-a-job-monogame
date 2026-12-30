@@ -24,12 +24,12 @@ public sealed class World
                 GameSettings.BookshelfWidth,
                 GameSettings.BookshelfHeight),
             new Bookshelf(
-                new Vec2(4f, 179f),
+                new Vec2(4f, 5f),
                 GameSettings.BookshelfWidth,
                 GameSettings.BookshelfHeight),
         ];
         Counter = new Counter(
-            new Vec2(120f, 45f),
+            new Vec2(75f, 45f),
             GameSettings.CounterWidth,
             GameSettings.CounterHeight);
         Containers = [.. Bookshelves, Counter];
