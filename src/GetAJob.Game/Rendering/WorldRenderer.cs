@@ -15,6 +15,9 @@ public sealed class WorldRenderer : IDisposable
     private const float PlayerHeight = 18f;
     private const float BookshelfHeight = 30f;
     private const float CounterHeight = 20f;
+    private const int InventorySlotSize = 56;
+    private const int InventorySlotGap = 8;
+    private const int InventoryPadding = 12;
 
     private static readonly Color LightTile = new(64, 82, 100);
     private static readonly Color DarkTile = new(54, 70, 86);
@@ -31,6 +34,12 @@ public sealed class WorldRenderer : IDisposable
     private static readonly Color CounterTopColor = new(176, 138, 92);
     private static readonly Color CounterFrontColor = new(124, 88, 58);
     private static readonly Color CounterTrimColor = new(86, 58, 38);
+    private static readonly Color InventoryPanelColor = new(18, 24, 32, 235);
+    private static readonly Color InventoryBorderColor = new(180, 140, 80);
+    private static readonly Color InventorySlotBorderColor = new(86, 98, 114);
+    private static readonly Color InventorySlotColor = new(42, 52, 66);
+    private static readonly Color ItemIconColor = new(228, 170, 72);
+    private static readonly Color ItemIconHighlightColor = new(255, 220, 140);
     private static readonly Color[] BookColors =
     [
         new(196, 64, 64),
@@ -44,10 +53,14 @@ public sealed class WorldRenderer : IDisposable
     private readonly SpriteBatch _spriteBatch;
     private readonly Texture2D _pixelTexture;
     private readonly List<RenderItem> _renderItems = [];
+    private readonly int _viewportWidth;
+    private readonly int _viewportHeight;
 
     public WorldRenderer(GraphicsDevice graphicsDevice, SpriteBatch spriteBatch)
     {
         _spriteBatch = spriteBatch ?? throw new ArgumentNullException(nameof(spriteBatch));
+        _viewportWidth = graphicsDevice.Viewport.Width;
+        _viewportHeight = graphicsDevice.Viewport.Height;
 
         _pixelTexture = new Texture2D(graphicsDevice, 1, 1);
         _pixelTexture.SetData([Color.White]);
@@ -96,7 +109,69 @@ public sealed class WorldRenderer : IDisposable
 
         DrawSouthWall(room);
 
+        if (world.IsInventoryOpen)
+        {
+            DrawInventoryOverlay(world.Player.Inventory);
+        }
+
         _spriteBatch.End();
+    }
+
+    private void DrawInventoryOverlay(Inventory inventory)
+    {
+        var gridWidth = (inventory.Columns * InventorySlotSize)
+            + ((inventory.Columns - 1) * InventorySlotGap);
+        var gridHeight = (inventory.Rows * InventorySlotSize)
+            + ((inventory.Rows - 1) * InventorySlotGap);
+        var panelWidth = gridWidth + (InventoryPadding * 2);
+        var panelHeight = gridHeight + (InventoryPadding * 2);
+        var panelX = (_viewportWidth - panelWidth) / 2;
+        var panelY = (_viewportHeight - panelHeight) / 2;
+        var border = 4;
+
+        _spriteBatch.Draw(
+            _pixelTexture,
+            new Rectangle(panelX - border, panelY - border, panelWidth + (border * 2), panelHeight + (border * 2)),
+            InventoryBorderColor);
+        _spriteBatch.Draw(
+            _pixelTexture,
+            new Rectangle(panelX, panelY, panelWidth, panelHeight),
+            InventoryPanelColor);
+
+        for (var row = 0; row < inventory.Rows; row++)
+        {
+            for (var column = 0; column < inventory.Columns; column++)
+            {
+                var slotX = panelX + InventoryPadding + (column * (InventorySlotSize + InventorySlotGap));
+                var slotY = panelY + InventoryPadding + (row * (InventorySlotSize + InventorySlotGap));
+
+                _spriteBatch.Draw(
+                    _pixelTexture,
+                    new Rectangle(slotX, slotY, InventorySlotSize, InventorySlotSize),
+                    InventorySlotBorderColor);
+                _spriteBatch.Draw(
+                    _pixelTexture,
+                    new Rectangle(slotX + 2, slotY + 2, InventorySlotSize - 4, InventorySlotSize - 4),
+                    InventorySlotColor);
+
+                var item = inventory.GetSlot((row * inventory.Columns) + column);
+
+                if (item is null)
+                {
+                    continue;
+                }
+
+                var iconSize = InventorySlotSize - 24;
+                _spriteBatch.Draw(
+                    _pixelTexture,
+                    new Rectangle(slotX + 12, slotY + 12, iconSize, iconSize),
+                    ItemIconColor);
+                _spriteBatch.Draw(
+                    _pixelTexture,
+                    new Rectangle(slotX + 16, slotY + 16, 10, 10),
+                    ItemIconHighlightColor);
+            }
+        }
     }
 
     private void DrawFloor(Room room)

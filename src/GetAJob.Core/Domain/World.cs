@@ -24,12 +24,12 @@ public sealed class World
                 GameSettings.BookshelfWidth,
                 GameSettings.BookshelfHeight),
             new Bookshelf(
-                new Vec2(4f, 5f),
+                new Vec2(4f, 179f),
                 GameSettings.BookshelfWidth,
                 GameSettings.BookshelfHeight),
         ];
         Counter = new Counter(
-            new Vec2(75f, 45f),
+            new Vec2(120f, 45f),
             GameSettings.CounterWidth,
             GameSettings.CounterHeight);
     }
@@ -42,8 +42,15 @@ public sealed class World
 
     public Counter Counter { get; }
 
+    public bool IsInventoryOpen { get; private set; }
+
     public void Update(InputSnapshot input, float deltaTime)
     {
+        if (input.ToggleInventory)
+        {
+            IsInventoryOpen = !IsInventoryOpen;
+        }
+
         if (deltaTime <= 0f)
         {
             return;

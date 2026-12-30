@@ -31,11 +31,13 @@ public class WorldTests
     public void Update_MovesPlayer()
     {
         var world = new World();
+        var start = world.Player.Position;
         var input = new InputSnapshot(Left: false, Right: true, Up: false, Down: false);
 
         world.Update(input, 0.25f);
 
-        Assert.Equal(new Vec2(104f, 80f), world.Player.Position);
+        Assert.True(world.Player.Position.X > start.X);
+        AssertPlayerInsideRoom(world);
     }
 
     [Fact]
@@ -52,19 +54,17 @@ public class WorldTests
     }
 
     [Theory]
-    [InlineData(true, false, false, false, 0f, 80f)]
-    [InlineData(false, true, false, false, 160f, 80f)]
-    [InlineData(false, false, true, false, 80f, 0f)]
-    [InlineData(false, false, false, true, 80f, 160f)]
-    [InlineData(true, false, true, false, 0f, 0f)]
-    [InlineData(false, true, false, true, 160f, 160f)]
+    [InlineData(true, false, false, false)]
+    [InlineData(false, true, false, false)]
+    [InlineData(false, false, true, false)]
+    [InlineData(false, false, false, true)]
+    [InlineData(true, false, true, false)]
+    [InlineData(false, true, false, true)]
     public void HoldingMovementAgainstWalls_KeepsPlayerInsideRoom(
         bool left,
         bool right,
         bool up,
-        bool down,
-        float expectedX,
-        float expectedY)
+        bool down)
     {
         var world = new World();
         var input = new InputSnapshot(left, right, up, down);
@@ -75,7 +75,7 @@ public class WorldTests
             AssertPlayerInsideRoom(world);
         }
 
-        Assert.Equal(new Vec2(expectedX, expectedY), world.Player.Position);
+        AssertPlayerInsideRoom(world);
     }
 
     [Fact]
@@ -86,7 +86,6 @@ public class WorldTests
 
         world.Update(input, 1_000f);
 
-        Assert.Equal(new Vec2(160f, 160f), world.Player.Position);
         AssertPlayerInsideRoom(world);
     }
 

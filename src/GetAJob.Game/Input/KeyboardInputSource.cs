@@ -5,14 +5,20 @@ namespace GetAJob.Game.Input;
 
 public sealed class KeyboardInputSource : IInputSource
 {
+    private KeyboardState? _previousKeyboardState;
+
     public InputSnapshot Read()
     {
         var keyboard = Keyboard.GetState();
+        var wasInventoryKeyDown = _previousKeyboardState?.IsKeyDown(Keys.M) ?? false;
+        var toggleInventory = keyboard.IsKeyDown(Keys.M) && !wasInventoryKeyDown;
+        _previousKeyboardState = keyboard;
 
         return new InputSnapshot(
             Left: keyboard.IsKeyDown(Keys.A) || keyboard.IsKeyDown(Keys.Left),
             Right: keyboard.IsKeyDown(Keys.D) || keyboard.IsKeyDown(Keys.Right),
             Up: keyboard.IsKeyDown(Keys.W) || keyboard.IsKeyDown(Keys.Up),
-            Down: keyboard.IsKeyDown(Keys.S) || keyboard.IsKeyDown(Keys.Down));
+            Down: keyboard.IsKeyDown(Keys.S) || keyboard.IsKeyDown(Keys.Down),
+            ToggleInventory: toggleInventory);
     }
 }

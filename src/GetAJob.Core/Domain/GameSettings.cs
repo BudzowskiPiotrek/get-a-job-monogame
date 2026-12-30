@@ -10,5 +10,7 @@ public static class GameSettings
     public const float BookshelfHeight = 8f;
     public const float CounterWidth = 42f;
     public const float CounterHeight = 14f;
+    public const int InventoryColumns = 3;
+    public const int InventoryRows = 3;
     public const float MoveSpeed = 96f;
 }

@@ -17,5 +17,9 @@ public sealed class Player
 
     public float Size { get; }
 
+    public Inventory Inventory { get; } = new(
+        GameSettings.InventoryColumns,
+        GameSettings.InventoryRows);
+
     public Rect Bounds => new(Position.X, Position.Y, Size, Size);
 }
