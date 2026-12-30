@@ -10,9 +10,9 @@ public sealed class KeyboardInputSource : IInputSource
         var keyboard = Keyboard.GetState();
 
         return new InputSnapshot(
-            Left: keyboard.IsKeyDown(Keys.A),
-            Right: keyboard.IsKeyDown(Keys.D),
-            Up: keyboard.IsKeyDown(Keys.W),
-            Down: keyboard.IsKeyDown(Keys.S));
+            Left: keyboard.IsKeyDown(Keys.A) || keyboard.IsKeyDown(Keys.Left),
+            Right: keyboard.IsKeyDown(Keys.D) || keyboard.IsKeyDown(Keys.Right),
+            Up: keyboard.IsKeyDown(Keys.W) || keyboard.IsKeyDown(Keys.Up),
+            Down: keyboard.IsKeyDown(Keys.S) || keyboard.IsKeyDown(Keys.Down));
     }
 }
